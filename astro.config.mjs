@@ -23,6 +23,7 @@ export default defineConfig({
     '/essays': '/archive/essays',
     '/essays/glossary': '/archive/essays/glossary',
     '/essays/[...slug]': '/archive/essays/[...slug]',
+    '/thoughts/dont-really-trust-verify': '/thoughts/verification-important',
   },
   site: 'https://aayushnaik.com',
 });
