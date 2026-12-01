@@ -25,28 +25,28 @@ interface Props {
   headings: Heading[];
   backlinks: Backlink[];
   createdDate?: string | null;
-  modifiedDate?: string | null;
   indexPath?: string;
   indexLabel?: string;
 }
 
-const { frontmatter, headings, backlinks, createdDate, modifiedDate, indexPath = '/archive/essays', indexLabel = 'archived essays' } = Astro.props;
+const { frontmatter, headings, backlinks, createdDate, indexPath = '/archive/essays', indexLabel = 'Archived essays' } = Astro.props;
 
-function fmtDate(iso: string | null | undefined): string | null {
-  if (!iso) return null;
-  return iso.slice(0, 10);
-}
-const created = fmtDate(createdDate);
-const modified = fmtDate(modifiedDate);
+// Publish date as written prose ("October 13, 2026"). Use the calendar day from the
+// git timestamp as-is so the local-time offset can't shift it to a neighbouring day.
+const publishedDay = createdDate?.slice(0, 10) ?? null;
+const publishedLabel = publishedDay
+  ? new Date(`${publishedDay}T00:00:00Z`).toLocaleDateString('en-US', {
+      year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC',
+    })
+  : null;
 
 const h2Count = headings.filter((h) => h.depth === 2).length;
 const showToc = h2Count >= 2;
 ---
 <BaseLayout title={`${frontmatter.title} — Aayush Naik`} description={frontmatter.subtitle ?? frontmatter.title}>
   <div class="essay-page">
-    <a class="back-link" href={indexPath}>{indexLabel}</a>
-
     <div class="essay-grid" data-show-toc={String(showToc)}>
+      <a class="back-link" href={indexPath}><svg class="back-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.5 5 8l5.5 5.5" /></svg>{indexLabel}</a>
       <div class="toc-col">
         <TOC headings={headings} />
       </div>
@@ -54,12 +54,7 @@ const showToc = h2Count >= 2;
         <article class="essay-body">
           <h1 class="essay-title">{frontmatter.title}</h1>
           {frontmatter.subtitle && <p class="essay-subtitle">{frontmatter.subtitle}</p>}
-          {(created || modified) && (
-            <div class="essay-dates">
-              {created && <span>created {created}</span>}
-              {modified && created !== modified && <span>modified {modified}</span>}
-            </div>
-          )}
+          {publishedLabel && <time class="essay-date" datetime={publishedDay}>{publishedLabel}</time>}
           {features.epistemicMetadata && frontmatter.importance !== undefined && frontmatter.confidence !== undefined && frontmatter.status !== undefined && (
             <MetaBlock
               importance={frontmatter.importance}
@@ -84,18 +79,34 @@ const showToc = h2Count >= 2;
     padding-top: 32px;
     padding-bottom: 64px;
   }
+  /* Own grid row above everything, in the body column so it shares the text's left edge. */
   .back-link {
-    display: inline-block;
-    margin: 0 0 24px 60px;
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 300;
-    font-size: 10.5px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    margin-bottom: 28px;
+    font-size: 14px;
     color: var(--dim);
     text-decoration: none;
+    transition: color 0.2s;
   }
   .back-link:hover { color: var(--title); }
+  .back-chev {
+    width: 0.75em;
+    height: 0.75em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.2s;
+  }
+  .back-link:hover .back-chev { transform: translateX(-2px); }
+  @media (prefers-reduced-motion: reduce) {
+    .back-chev { transition: none; }
+    .back-link:hover .back-chev { transform: none; }
+  }
 
   .essay-grid {
     display: grid;
@@ -114,10 +125,12 @@ const showToc = h2Count >= 2;
       grid-template-columns: 22px 1fr 22px;
       max-width: none;
     }
+    .back-link { grid-column: 2; }
     .toc-col { grid-column: 2; }
     .body-col { grid-column: 2; }
   }
   @media (min-width: 1180px) {
+    .back-link { grid-column: 4; }
     .toc-col { grid-column: 2; }
     .body-col { grid-column: 4; }
   }
@@ -143,6 +156,18 @@ const showToc = h2Count >= 2;
   }
   .essay-body :global(p) {
     margin: 0 0 14px 0;
+  }
+  /* Tailwind preflight strips link color and underline; restore a quiet one. */
+  .essay-content :global(a) {
+    color: var(--title);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--dim);
+    text-underline-offset: 0.18em;
+    transition: text-decoration-color 0.2s;
+  }
+  .essay-content :global(a:hover) {
+    text-decoration-color: currentColor;
   }
   .essay-content > :global(p:first-of-type)::first-letter {
     float: left;
@@ -215,14 +240,10 @@ const showToc = h2Count >= 2;
     font-size: 15px;
     margin: 0 0 6px 0;
   }
-  .essay-dates {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 12px;
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 300;
-    font-size: 10.5px;
-    letter-spacing: 0.04em;
+  .essay-date {
+    display: block;
+    font-style: italic;
+    font-size: 13px;
     color: var(--dim);
     margin-bottom: 14px;
   }
