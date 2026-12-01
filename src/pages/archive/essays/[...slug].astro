@@ -3,7 +3,7 @@
 import { getCollection, render } from 'astro:content';
 import EssayLayout from '../../../layouts/EssayLayout.astro';
 import { getBacklinks } from '../../../lib/backlinks';
-import { getCreatedDate, getModifiedDate } from '../../../lib/git-dates';
+import { getCreatedDate } from '../../../lib/git-dates';
 import Sidenote from '../../../components/Sidenote.astro';
 import Figure from '../../../components/Figure.astro';
 import Pullquote from '../../../components/Pullquote.astro';
@@ -20,14 +20,13 @@ export async function getStaticPaths() {
           entry,
           backlinks,
           createdDate: getCreatedDate(filePath),
-          modifiedDate: getModifiedDate(filePath),
         },
       };
     })
   );
 }
 
-const { entry, backlinks, createdDate, modifiedDate } = Astro.props;
+const { entry, backlinks, createdDate } = Astro.props;
 const { Content, headings } = await render(entry);
 ---
 <EssayLayout
@@ -35,7 +34,6 @@ const { Content, headings } = await render(entry);
   headings={headings}
   backlinks={backlinks}
   createdDate={createdDate}
-  modifiedDate={modifiedDate}
 >
   <Content components={{ Sidenote, Figure, Pullquote }} />
 </EssayLayout>

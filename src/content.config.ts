@@ -36,7 +36,11 @@ const essays = defineCollection({
 
 const thoughts = defineCollection({
   loader: glob({ base: './src/content/thoughts', pattern: '**/*.{md,mdx}' }),
-  schema: essaySchema.partial({ importance: true, confidence: true, status: true, stance: true }),
+  // Thoughts are short and informal: no epistemic metadata.
+  schema: z.object({
+    title: z.string(),
+    subtitle: z.string().optional(),
+  }),
 });
 
 export const collections = { essays, thoughts };
