@@ -9,12 +9,18 @@
   </symbol>
 </svg>
 
-<div class="home-content relative px-[60px] py-[60px] text-[15px] lg:text-[17px] 2xl:text-[21px] leading-[1.75]" style="z-index: 2;">
-  <p class="fade-in m-0" style="animation-delay: 0.10s;">
-    I'm building <a href="https://hypercubic.ai" target="_blank" rel="noopener noreferrer" class="ext">Hypercubic<svg class="ico"><use href="#ext-link" /></svg></a>. I <a href="/thoughts" class="ext">think</a> a lot and I <a href="https://www.anticynical.com/" target="_blank" rel="noopener noreferrer" class="ext">write<svg class="ico"><use href="#ext-link" /></svg></a> sometimes.
-  </p>
-  <p class="fade-in m-0 mt-[1.75em]" style="animation-delay: 0.30s;">
-    -- Aayush Naik
+<div class="home-content relative px-[60px] py-[60px] text-[20.7px] lg:text-[23.46px] 2xl:text-[28.98px] leading-[1.75]" style="z-index: 2;">
+  <p class="poem fade-in m-0" style="animation-delay: 0.10s;">
+    <span class="stanza">
+      <span class="line">Hi, I'm Aayush!</span>
+    </span>
+    <span class="stanza">
+      <span class="line">I'm building <a href="https://hypercubic.ai" target="_blank" rel="noopener noreferrer" class="ext">Hypercubic<svg class="ico"><use href="#ext-link" /></svg></a>.</span>
+    </span>
+    <span class="stanza">
+      <span class="line">I <a href="/thoughts" class="ext">think</a> a lot,</span>
+      <span class="line">And I <a href="https://www.anticynical.com/" target="_blank" rel="noopener noreferrer" class="ext">write<svg class="ico"><use href="#ext-link" /></svg></a> sometimes.</span>
+    </span>
   </p>
 </div>
 
@@ -37,6 +43,23 @@
     opacity: 0;
     transform: translateY(14px);
     animation: enter 0.9s ease forwards;
+  }
+  /* Set as verse: tighter leading than prose so the four lines read as one stanza. */
+  .poem {
+    line-height: 1.5;
+  }
+  /* Stanzas separated by a gap a bit under one blank line. */
+  .poem .stanza {
+    display: block;
+  }
+  .poem .stanza + .stanza {
+    margin-top: 1em;
+  }
+  /* One verse per line; if a line must wrap on a narrow screen, hang-indent the overflow. */
+  .poem .line {
+    display: block;
+    padding-left: 1.5em;
+    text-indent: -1.5em;
   }
   @media (prefers-reduced-motion: reduce) {
     .fade-in { animation: none; opacity: 1; transform: none; }
