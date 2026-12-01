@@ -1,3 +1,5 @@
 /essays /archive/essays 301
 /essays/ /archive/essays 301
 /essays/* /archive/essays/:splat 301
+/thoughts/dont-really-trust-verify /thoughts/verification-important 301
+/thoughts/dont-really-trust-verify/ /thoughts/verification-important 301
