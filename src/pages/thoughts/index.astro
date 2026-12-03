@@ -31,14 +31,24 @@ const enriched = (await getCollection('thoughts'))
 </BaseLayout>
 
 <style>
+  /* Same column as a thought page (EssayLayout without a TOC), so the list's left edge,
+     measure and top spacing carry straight into the post you open:
+     below 1180px, 22px gutters and full width; from 1180px, a 980px grid whose
+     560px text column sits 120px in (980 = 120 + 560 + 300 for the sidenote margin). */
   .index-page {
-    max-width: 720px;
-    margin: 0 auto;
     padding: 32px 22px 64px 22px;
   }
+  @media (min-width: 1180px) {
+    .index-page {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 32px 300px 64px 120px;
+    }
+  }
+  /* Block-level flex (not inline-flex) so no line box adds height: lands at the same y as on posts. */
   .back-link {
-    display: inline-block;
-    display: inline-flex;
+    display: flex;
+    width: fit-content;
     align-items: center;
     gap: 0.3em;
     margin-bottom: 28px;
