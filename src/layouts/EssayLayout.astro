@@ -169,6 +169,20 @@ const showToc = h2Count >= 2;
   .essay-content :global(a:hover) {
     text-decoration-color: currentColor;
   }
+  /* Plain Markdown quotes: a quiet citation you write about. For a highlighted
+     quotation use <Pullquote> (src/components/Pullquote.astro). */
+  .essay-content :global(blockquote:not(.pullquote)) {
+    margin: 22px 0;
+    padding: 0 0 0 18px;
+    border-left: 2px solid var(--rule);
+    color: var(--meta);
+  }
+  .essay-content :global(blockquote:not(.pullquote) p) {
+    margin: 0;
+  }
+  .essay-content :global(blockquote:not(.pullquote) p + p) {
+    margin-top: 0.8em;
+  }
   .essay-content > :global(p:first-of-type)::first-letter {
     float: left;
     font-size: 44px;

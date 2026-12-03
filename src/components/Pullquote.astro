@@ -1,19 +1,74 @@
 ---
-// src/components/Pullquote.astro — large emphasis block
+// src/components/Pullquote.astro — highlighted quotation: centered italic with hanging marks.
+// Plain Markdown `>` quotes are the quiet citation style (see EssayLayout).
+//
+//   <Pullquote by="Karl Popper">Science must begin with myths…</Pullquote>
+interface Props {
+  by?: string;
+}
+const { by } = Astro.props;
 ---
 <blockquote class="pullquote">
-  <slot />
+  <div class="pq-body"><slot /></div>
+  {by && <footer class="pq-by"><cite>{by}</cite></footer>}
 </blockquote>
 
 <style>
   .pullquote {
-    margin: 28px 0;
-    padding: 0 20px;
-    border-left: 2px solid var(--rule);
-    font-family: 'Iowan Old Style', 'Source Serif 4', Georgia, serif;
+    max-width: 88%;
+    margin: 30px auto;
+    padding: 0.55em 0;
+    text-align: center;
+    text-wrap: balance;
     font-style: italic;
-    font-size: 19px;
-    line-height: 1.5;
+    font-size: 1.06em;
+    line-height: 1.6;
     color: var(--title);
+  }
+  .pq-body :global(p) {
+    margin: 0;
+  }
+  .pq-body :global(p + p) {
+    margin-top: 0.8em;
+  }
+
+  /* Marks are attached to the text, not the box: the opening mark hangs above-left of
+     the first word, the closing mark below-right of the last. Negative margins cancel
+     their width so the centered lines stay centered; line-height 0 keeps the line box
+     from growing. Works whether MDX wraps the text in <p> (multi-line) or not (one line). */
+  .pq-body > :global(p:first-child)::before,
+  .pq-body:not(:has(> p))::before,
+  .pq-body > :global(p:last-child)::after,
+  .pq-body:not(:has(> p))::after {
+    position: relative;
+    font-size: 3.4em;
+    font-style: normal;
+    line-height: 0;
+    color: var(--dim);
+    pointer-events: none;
+  }
+  .pq-body > :global(p:first-child)::before,
+  .pq-body:not(:has(> p))::before {
+    content: '\201C';
+    margin-left: -0.44em;
+    margin-right: 0.02em;
+    top: 0.2em;
+  }
+  .pq-body > :global(p:last-child)::after,
+  .pq-body:not(:has(> p))::after {
+    content: '\201D';
+    margin-left: 0.02em;
+    margin-right: -0.44em;
+    top: 0.72em;
+  }
+
+  .pq-by {
+    margin-top: 1.1em;
+    font-size: 0.8em;
+    color: var(--dim);
+  }
+  .pq-by cite {
+    font-style: normal;
+    letter-spacing: 0.02em;
   }
 </style>
