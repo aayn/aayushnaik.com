@@ -2,22 +2,16 @@
 // src/pages/archive/essays/index.astro — chronological list
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
-import { getModifiedDate } from '../../../lib/git-dates';
 import { features } from '../../../lib/features';
 
 const description = features.epistemicMetadata
   ? 'Beliefs and positions, weighed and dated.'
   : 'Archived essays by Aayush Naik.';
 
-const all = await getCollection('essays');
-const enriched = all.map((entry) => {
-  const filePath = `src/content/essays/${entry.id}.mdx`;
-  return {
-    entry,
-    modified: getModifiedDate(filePath) ?? '0',
-  };
-});
-enriched.sort((a, b) => b.modified.localeCompare(a.modified));
+// Newest first by publish date.
+const enriched = (await getCollection('essays'))
+  .map((entry) => ({ entry }))
+  .sort((a, b) => b.entry.data.date.getTime() - a.entry.data.date.getTime());
 
 function statusClass(s: string): string {
   switch (s) {
