@@ -5,6 +5,7 @@ import mdx from '@astrojs/mdx';
 import { unified } from '@astrojs/markdown-remark';
 import tailwindcss from '@tailwindcss/vite';
 import { remarkSentenceSpans } from './src/lib/remark-sentence-spans';
+import { remarkDropCap } from './src/lib/remark-drop-cap';
 
 export default defineConfig({
   integrations: [
@@ -13,7 +14,7 @@ export default defineConfig({
   ],
   markdown: {
     processor: unified({
-      remarkPlugins: [remarkSentenceSpans],
+      remarkPlugins: [remarkDropCap, remarkSentenceSpans],
     }),
   },
   vite: {

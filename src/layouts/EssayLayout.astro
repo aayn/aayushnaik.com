@@ -188,7 +188,9 @@ const showToc = h2Count >= 2;
   .essay-content > :global(p:first-of-type + *) {
     clear: left;
   }
-  .essay-content > :global(p:first-of-type)::first-letter {
+  /* Drop cap: the span comes from src/lib/remark-drop-cap.ts (not ::first-letter, which
+     would also enlarge an apostrophe that follows the letter, as in "I’ve"). */
+  .essay-content :global(.drop-cap) {
     float: left;
     font-size: 44px;
     line-height: 0.85;
@@ -198,7 +200,7 @@ const showToc = h2Count >= 2;
     font-weight: 500;
   }
   @media (max-width: 1179px) {
-    .essay-content > :global(p:first-of-type)::first-letter {
+    .essay-content :global(.drop-cap) {
       font-size: 46px;
     }
   }
