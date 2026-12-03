@@ -183,6 +183,11 @@ const showToc = h2Count >= 2;
   .essay-content :global(blockquote:not(.pullquote) p + p) {
     margin-top: 0.8em;
   }
+  /* If the opening paragraph is shorter than the drop cap, start whatever follows below
+     the cap instead of indented beside it. Clear left only: sidenotes float right. */
+  .essay-content > :global(p:first-of-type + *) {
+    clear: left;
+  }
   .essay-content > :global(p:first-of-type)::first-letter {
     float: left;
     font-size: 44px;
