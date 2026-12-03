@@ -15,6 +15,7 @@ interface Heading {
 interface FrontMatter {
   title: string;
   subtitle?: string;
+  date: Date;
   importance?: number;
   confidence?: string;
   status?: string;
@@ -24,21 +25,18 @@ interface Props {
   frontmatter: FrontMatter;
   headings: Heading[];
   backlinks: Backlink[];
-  createdDate?: string | null;
   indexPath?: string;
   indexLabel?: string;
 }
 
-const { frontmatter, headings, backlinks, createdDate, indexPath = '/archive/essays', indexLabel = 'Archived essays' } = Astro.props;
+const { frontmatter, headings, backlinks, indexPath = '/archive/essays', indexLabel = 'Archived essays' } = Astro.props;
 
-// Publish date as written prose ("October 13, 2026"). Use the calendar day from the
-// git timestamp as-is so the local-time offset can't shift it to a neighbouring day.
-const publishedDay = createdDate?.slice(0, 10) ?? null;
-const publishedLabel = publishedDay
-  ? new Date(`${publishedDay}T00:00:00Z`).toLocaleDateString('en-US', {
-      year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC',
-    })
-  : null;
+// Publish date as written prose ("October 13, 2026"). YAML dates parse as UTC midnight,
+// so format in UTC to keep the calendar day.
+const publishedDay = frontmatter.date.toISOString().slice(0, 10);
+const publishedLabel = frontmatter.date.toLocaleDateString('en-US', {
+  year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC',
+});
 
 const h2Count = headings.filter((h) => h.depth === 2).length;
 const showToc = h2Count >= 2;
@@ -54,7 +52,7 @@ const showToc = h2Count >= 2;
         <article class="essay-body">
           <h1 class="essay-title">{frontmatter.title}</h1>
           {frontmatter.subtitle && <p class="essay-subtitle">{frontmatter.subtitle}</p>}
-          {publishedLabel && <time class="essay-date" datetime={publishedDay}>{publishedLabel}</time>}
+          <time class="essay-date" datetime={publishedDay}>{publishedLabel}</time>
           {features.epistemicMetadata && frontmatter.importance !== undefined && frontmatter.confidence !== undefined && frontmatter.status !== undefined && (
             <MetaBlock
               importance={frontmatter.importance}

@@ -3,9 +3,16 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
+// Publish date lives in frontmatter (`date: 2026-10-13`). Git history can't be trusted
+// for it: the host builds from a shallow clone, where every file looks just-committed.
+const publishDate = z.coerce.date({
+  error: 'Add a publish date to the frontmatter, e.g. `date: 2026-10-13`',
+});
+
 const essaySchema = z.object({
   title: z.string(),
   subtitle: z.string().optional(),
+  date: publishDate,
   importance: z.number().int().min(0).max(10),
   confidence: z.enum([
     'certain',
@@ -40,6 +47,7 @@ const thoughts = defineCollection({
   schema: z.object({
     title: z.string(),
     subtitle: z.string().optional(),
+    date: publishDate,
   }),
 });
 

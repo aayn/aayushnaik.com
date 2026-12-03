@@ -2,19 +2,13 @@
 // src/pages/thoughts/index.astro — chronological list
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
-import { getCreatedDate } from '../../lib/git-dates';
 
 const description = 'Stream-of-consciousness writing, usually 200–500 words.';
 
-const all = await getCollection('thoughts');
-const enriched = all.map((entry) => {
-  const filePath = entry.filePath ?? `src/content/thoughts/${entry.id}.mdx`;
-  return {
-    entry,
-    published: Date.parse(getCreatedDate(filePath) ?? '') || 0,
-  };
-});
-enriched.sort((a, b) => b.published - a.published);
+// Newest first. Array.sort is stable, so same-day posts keep collection order.
+const enriched = (await getCollection('thoughts'))
+  .map((entry) => ({ entry }))
+  .sort((a, b) => b.entry.data.date.getTime() - a.entry.data.date.getTime());
 ---
 <BaseLayout title="Thoughts — Aayush Naik" description={description}>
   <div class="index-page">
